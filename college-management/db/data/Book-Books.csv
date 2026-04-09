@@ -1,0 +1,5 @@
+ID,title,price,stock,author_ID
+101,Java Programming,500.00,25,1
+102,Refactoring,650.00,15,2
+103,Clean Code,700.00,10,3
+104,Effective Java,750.00,12,4

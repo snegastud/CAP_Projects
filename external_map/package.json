@@ -1,0 +1,26 @@
+{
+  "name": "external_map",
+  "version": "1.0.0",
+  "dependencies": {
+    "@sap-cloud-sdk/http-client": "^4.5.1",
+    "@sap/cds": "^9",
+    "@sap/xssec": "^4",
+    "axios": "^1.14.0",
+    "dotenv": "^17.4.0"
+  },
+  "cds": {
+    "requires": {
+      "[production]": {
+        "auth": "mocked"
+      }
+    }
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2",
+    "@sap/cds-dk": "^9"
+  },
+  "scripts": {
+    "start": "cds-serve"
+  },
+  "private": true
+}

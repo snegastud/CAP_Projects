@@ -1,0 +1,28 @@
+{
+  "name": "incident-management",
+  "version": "1.0.0",
+  "dependencies": {
+    "@cap-js/hana": "^2.7.0",
+    "@sap/cds": "^9"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2",
+    "cds-plugin-ui5": "^0.13.6"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch-incidentsapp": "cds watch --profile hybrid --open incidentsapp/index.html?sap-ui-xx-viewCache=false --livereload false"
+  },
+  "cds": {
+    "requires": {
+      "html5-repo": true
+    }
+  },
+  "private": true,
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/incidentsapp"
+  ]
+}

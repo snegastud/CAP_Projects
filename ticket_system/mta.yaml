@@ -1,0 +1,246 @@
+_schema-version: 3.3.0
+ID: ticket_system
+version: 1.0.0
+description: "A simple CAP project."
+parameters:
+  enable-parallel-deployments: true
+  deploy_mode: html5-repo
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+modules:
+  - name: ticket_system-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      instances: 1
+      buildpack: nodejs_buildpack
+    build-parameters:
+      builder: npm-ci
+    provides:
+      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: ticket_system-auth
+      - name: ticket_system-db
+      - name: ticket_system-destination
+
+  - name: ticket_system-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: ticket_system-db
+
+  - name: ticket_system-app-deployer
+    type: com.sap.application.content
+    path: gen
+    requires:
+      - name: ticket_system-auth
+      - name: srv-api
+      - name: ticket_system-html5-repo-host
+        parameters:
+          content-target: true
+          config:
+            HTML5Runtime_enabled: true
+    build-parameters:
+      build-result: app/
+      requires:
+        - name: ticket_systemlaunchpage
+          artifacts:
+            - launchpage.zip
+          target-path: app/
+        - name: ticket_systemproject
+          artifacts:
+            - project.zip
+          target-path: app/
+        - name: ticket_systemproject2
+          artifacts:
+            - project2.zip
+          target-path: app/
+        - name: ticket_systemproject3
+          artifacts:
+            - project3.zip
+          target-path: app/
+        - name: ticket_systemproject4
+          artifacts:
+            - project4.zip
+          target-path: app/
+        - name: ticket_systemproject5
+          artifacts:
+            - project5.zip
+          target-path: app/
+        - name: ticket_systemproject6
+          artifacts:
+            - project6.zip
+          target-path: app/
+
+  - name: ticket_systemlaunchpage
+    type: html5
+    path: app/launchpage
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+  - name: ticket_systemproject
+    type: html5
+    path: app/project
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+  - name: ticket_systemproject2
+    type: html5
+    path: app/project2
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+  - name: ticket_systemproject3
+    type: html5
+    path: app/project3
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+  - name: ticket_systemproject4
+    type: html5
+    path: app/project4
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+  - name: ticket_systemproject5
+    type: html5
+    path: app/project5
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+  - name: ticket_systemproject6
+    type: html5
+    path: app/project6
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+
+  - name: ticket_system-destinations
+    type: com.sap.application.content
+    requires:
+      - name: ticket_system-auth
+        parameters:
+          service-key:
+            name: ticket_system-auth-key
+      - name: ticket_system-html5-repo-host
+        parameters:
+          service-key:
+            name: ticket_system-html5-repo-host-key
+      - name: srv-api
+      - name: ticket_system-destination
+        parameters:
+          content-target: true
+    build-parameters:
+      no-source: true
+    parameters:
+      content:
+        instance:
+          existing_destinations_policy: update
+          destinations:
+            - Name: ticket_system-html5-repository
+              ServiceInstanceName: ticket_system-html5-repo-host
+              ServiceKeyName: ticket_system-html5-repo-host-key
+              sap.cloud.service: ticket_system.service
+            - Name: ticket_system-auth
+              Authentication: OAuth2UserTokenExchange
+              ServiceInstanceName: ticket_system-auth
+              ServiceKeyName: ticket_system-auth-key
+              sap.cloud.service: ticket_system.service
+
+resources:
+  - name: ticket_system-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: ticket_system-${org}-${space}
+        tenant-mode: dedicated
+        oauth2-configuration:
+          credential-types:
+            - "binding-secret"
+            - "x509"
+        role-collections:
+          - name: 'support (ticket_system ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.support'
+          - name: 'admin (ticket_system ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.admin'
+  - name: ticket_system-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: ticket_system-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: true
+        init_data:
+          instance:
+            existing_destinations_policy: update
+            destinations:
+              - Name: srv-api
+                URL: ~{srv-api/srv-url}
+                Authentication: NoAuthentication
+                Type: HTTP
+                ProxyType: Internet
+                HTML5.ForwardAuthToken: true
+                HTML5.DynamicDestination: true
+    requires:
+      - name: srv-api
+
+  - name: ticket_system-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host

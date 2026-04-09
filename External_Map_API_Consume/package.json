@@ -1,0 +1,24 @@
+{
+  "name": "External_Map_API_Consume",
+  "version": "1.0.0",
+  "dependencies": {
+    "@sap/cds": "^9",
+    "axios": "^1.14.0",
+    "dotenv": "^17.3.1"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2",
+    "cds-plugin-ui5": "^0.13.0"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch-project": "cds watch --open gl.project/index.html?sap-ui-xx-viewCache=false --livereload false"
+  },
+  "private": true,
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/project"
+  ]
+}
