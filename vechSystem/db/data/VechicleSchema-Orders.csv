@@ -1,0 +1,5 @@
+order_ID,quantity,vechiclesDep_ID,customer_customer_ID
+OR1,1,V1,C1
+OR2,1,V2,C1
+OR3,1,V3,C2
+OR4,1,V4,C3

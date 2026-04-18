@@ -1,0 +1,5 @@
+ID,modelName,oldPrice,price,vechicleID,state_stateID,status
+V1,Maruti,60000,75000,V001,101,AVAILABLE
+V2,Tata,70000,90000,V002,102,SOLD
+V3,Mahindra,null,80000,V003,103,PENDING
+V4,Honda,50000,55000,V004,104,ORDERED
